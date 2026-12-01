@@ -1,4 +1,4 @@
-name: 自動產生縮圖
+name: 自動壓縮照片＆產生縮圖
 
 on:
   push:
@@ -6,13 +6,14 @@ on:
       - 'img/**'
       - 'pic/File.html'
       - 'pic/make_thumbs.py'
+      - 'compress_images.py'
   workflow_dispatch:   # 也可以在 Actions 頁面手動按「Run workflow」
 
 permissions:
   contents: write
 
 jobs:
-  thumbs:
+  images:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,18 +25,21 @@ jobs:
       - name: 安裝套件
         run: pip install pillow pillow-heif
 
+      - name: 壓縮太大的照片
+        run: python compress_images.py
+
       - name: 產生縮圖
         working-directory: pic
         run: python make_thumbs.py
 
-      - name: 把新縮圖存回 GitHub
+      - name: 把結果存回 GitHub
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add pic/thumb
+          git add img pic/thumb
           if git diff --cached --quiet; then
-            echo "沒有新的縮圖"
+            echo "沒有需要更新的照片"
           else
-            git commit -m "自動更新縮圖"
+            git commit -m "自動壓縮照片＆更新縮圖"
             git push
           fi
