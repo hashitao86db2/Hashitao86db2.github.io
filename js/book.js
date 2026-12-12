@@ -3,16 +3,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const contentArea = document.getElementById('expanded-content-area');
 
     // =====================================================
-    // ⚡️ 圖書館結構：國家 → 書本 → 章節
-    //    以後新增內容只要改這裡＋在 HTML 加章節模板
-    //    chapters 裡放的是章節模板的 id（章節標題會自動讀模板裡的 .book-title）
+    // ⚡️ 圖書館結構：國家 → 書本 → 頁
+    //    pages 裡放的是 HTML 內容模板的 id，一個模板 = 一頁
+    //    新增一頁：HTML 加一個模板，再把它的 id 加進那本書的 pages
+    //    新增一本書：在那個國家的 books 裡多寫一行
     // =====================================================
     const library = [
         { id: 'story1', title: '龍與砂的國度-拉達娜娜', books: [
-            { id: 'book1-1', title: '行砂', chapters: ['chapter1-1'] },
+            { title: '行砂', pages: ['chapter1-1'] },
         ]},
         { id: 'story2', title: '東方的迷霧之境-拉提蜜', books: [
-            { id: 'book2-1', title: '踏霧', chapters: ['chapter2-1', 'chapter2-2'] },
+            { title: '踏霧', pages: ['chapter2-1', 'chapter2-2'] },
         ]},
         { id: 'story3', title: '神聖帝國-瓦涅茲', books: [] },
         { id: 'story4', title: '豐饒母神祝福之土-蘇嵐榭', books: [] },
@@ -20,10 +21,10 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'story6', title: '幽深險惡之地-庫纏', books: [] },
         { id: 'story7', title: '傳承與修行之境-魯奧莫卡', books: [] },
         { id: 'story8', title: '開拓科技之島-伊拉達', books: [
-            { id: 'book8-1', title: '一份維修報告', chapters: ['chapter8-1'] },
+            { title: '一份維修報告', pages: ['chapter8-1'] },
         ]},
         { id: 'story9', title: '自由與民主之邦-利托歐', books: [
-            { id: 'book9-1', title: '鋼鐵與灰燼之書', chapters: ['chapter9-1'] },
+            { title: '獨立宣言', pages: ['chapter9-1'] },
         ]},
     ];
 
@@ -32,9 +33,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // -----------------------------------------------------
     // 小工具
     // -----------------------------------------------------
-    const findCountry = id => library.find(c => c.id === id);
-    const shortName = country => country.title.split('-').pop();
-
     const el = (tag, cls, text) => {
         const e = document.createElement(tag);
         if (cls) e.className = cls;
@@ -50,28 +48,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return b;
     };
 
-    const chapterTitle = id => {
-        const tpl = document.getElementById(id);
-        const h = tpl && tpl.querySelector('.book-title');
-        return h ? h.textContent.trim() : '尚未紀錄的篇章';
-    };
-
-    const breadcrumb = parts => {
-        const nav = el('div', 'library-breadcrumb');
-        parts.forEach((p, i) => {
-            if (i) nav.appendChild(el('span', 'crumb-sep', '›'));
-            if (p.onClick) {
-                const a = el('button', 'crumb-link', p.label);
-                a.type = 'button';
-                a.addEventListener('click', p.onClick);
-                nav.appendChild(a);
-            } else {
-                nav.appendChild(el('span', 'crumb-current', p.label));
-            }
-        });
-        return nav;
-    };
-
     const show = node => {
         contentArea.innerHTML = '';
         node.style.opacity = 0;
@@ -85,48 +61,20 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // -----------------------------------------------------
-    // 第一層：國家書架（列出這個國家的書）
+    // 第一層：國家目錄（列出書本，樣式跟以前的目錄一樣）
     // -----------------------------------------------------
     const showCountry = country => {
         current = null;
-        const box = el('div', 'content-box menu-box');
+        const box = el('div', 'template-box menu-box');
         box.appendChild(el('h4', 'menu-title', country.title));
 
-        if (!country.books.length) {
-            box.appendChild(el('p', 'empty-shelf', '旅程還尚未紀錄..'));
-            show(box);
-            return;
-        }
-
-        const list = el('ul', 'chapter-list book-list'); // 沿用原本章節列表的樣式
-        country.books.forEach(book => {
-            const li = el('li', 'book-item');
-            li.appendChild(el('i', 'bi bi-book'));
-            li.appendChild(el('span', 'book-item-title', book.title));
-            li.appendChild(el('span', 'book-item-count', book.chapters.length + ' 章'));
-            li.addEventListener('click', () => showBook(country, book));
-            list.appendChild(li);
-        });
-        box.appendChild(list);
-        show(box);
-    };
-
-    // -----------------------------------------------------
-    // 第二層：書本目錄（列出章節）
-    // -----------------------------------------------------
-    const showBook = (country, book) => {
-        current = null;
-        const box = el('div', 'content-box menu-box');
-        box.appendChild(breadcrumb([
-            { label: shortName(country), onClick: () => showCountry(country) },
-            { label: book.title },
-        ]));
-        box.appendChild(el('h4', 'menu-title', book.title));
-
         const list = el('ul', 'chapter-list');
-        book.chapters.forEach((id, i) => {
-            const li = el('li', null, '第 ' + (i + 1) + ' 章　' + chapterTitle(id));
-            li.addEventListener('click', () => showChapter(country, book, i));
+        if (!country.books.length) {
+            list.appendChild(el('li', null, '旅程還尚未紀錄..'));
+        }
+        country.books.forEach(book => {
+            const li = el('li', null, book.title);
+            li.addEventListener('click', () => showPage(country, book, 0));
             list.appendChild(li);
         });
         box.appendChild(list);
@@ -134,12 +82,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // -----------------------------------------------------
-    // 第三層：章節內文（可翻頁）
+    // 第二層：閱讀頁（點書本直接打開第一頁）
     // -----------------------------------------------------
-    const showChapter = (country, book, index) => {
-        if (!book.chapters.length) { showBook(country, book); return; }
-
-        const tpl = document.getElementById(book.chapters[index]);
+    const showPage = (country, book, index) => {
+        const tpl = document.getElementById(book.pages[index]);
         let page;
         if (tpl) {
             page = tpl.cloneNode(true);
@@ -149,45 +95,46 @@ document.addEventListener('DOMContentLoaded', () => {
             page.appendChild(el('h4', 'book-title', '這一頁還是空白的…'));
         }
 
-        page.insertBefore(breadcrumb([
-            { label: shortName(country), onClick: () => showCountry(country) },
-            { label: book.title, onClick: () => showBook(country, book) },
-            { label: '第 ' + (index + 1) + ' 章' },
-        ]), page.firstChild);
-
         let nav = page.querySelector('.chapter-nav');
         if (!nav) { nav = el('div', 'chapter-nav'); page.appendChild(nav); }
         nav.innerHTML = '';
-        nav.appendChild(buildChapterNav(country, book, index));
+        nav.appendChild(buildNav(country, book, index));
 
         current = { country, book, index };
         show(page);
     };
 
-    const buildChapterNav = (country, book, index) => {
+    const buildNav = (country, book, index) => {
         const bar = el('div', 'chapter-nav-buttons');
-        const total = book.chapters.length;
+        const total = book.pages.length;
+        const isLast = index === total - 1;
 
-        const prev = navBtn('<i class="bi bi-caret-left-fill"></i>上一章', 'prev-chapter',
-            () => showChapter(country, book, index - 1));
-        prev.disabled = index === 0;
-        bar.appendChild(prev);
+        // 左邊：返回目錄
+        bar.appendChild(navBtn('<i class="bi bi-caret-left-fill"></i>返回目錄', 'back-to-menu',
+            () => showCountry(country)));
 
-        bar.appendChild(navBtn('<i class="bi bi-list-ul"></i>目錄', 'back-to-menu',
-            () => showBook(country, book)));
+        // 中間：上一頁 + 頁碼（只有一頁的書就不顯示）
+        if (total > 1) {
+            const middle = el('div', 'page-turn');
+            if (index > 0) {
+                middle.appendChild(navBtn('<i class="bi bi-caret-left"></i>上一頁', 'prev-page',
+                    () => showPage(country, book, index - 1)));
+            }
+            middle.appendChild(el('span', 'page-indicator', (index + 1) + ' / ' + total));
+            bar.appendChild(middle);
+        }
 
-        bar.appendChild(el('span', 'page-indicator', (index + 1) + ' / ' + total));
-
-        if (index < total - 1) {
-            bar.appendChild(navBtn('下一章<i class="bi bi-caret-right-fill"></i>', 'next-chapter',
-                () => showChapter(country, book, index + 1)));
+        // 右邊：還有下一頁就「下一頁」，翻到底就只剩「下一本」
+        if (!isLast) {
+            bar.appendChild(navBtn('下一頁<i class="bi bi-caret-right-fill"></i>', 'next-page',
+                () => showPage(country, book, index + 1)));
         } else {
             bar.appendChild(nextBookControl(country, book));
         }
         return bar;
     };
 
-    // 最後一章的「下一本」按鈕＋小框
+    // 最後一頁的「下一本」按鈕＋小框
     const nextBookControl = (country, book) => {
         const wrap = el('div', 'next-book-wrap');
         const nextBook = country.books[country.books.indexOf(book) + 1];
@@ -197,10 +144,9 @@ document.addEventListener('DOMContentLoaded', () => {
             popup.appendChild(el('span', 'popup-label', '下一本'));
             const go = el('button', 'popup-book-link', '《' + nextBook.title + '》');
             go.type = 'button';
-            go.addEventListener('click', () => showChapter(country, nextBook, 0));
+            go.addEventListener('click', () => showPage(country, nextBook, 0));
             popup.appendChild(go);
         } else {
-            popup.classList.add('is-empty');
             popup.appendChild(el('span', 'popup-empty', '書櫃已見底'));
         }
 
@@ -224,8 +170,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', e => {
         if (!current) return;
         const { country, book, index } = current;
-        if (e.key === 'ArrowRight' && index < book.chapters.length - 1) showChapter(country, book, index + 1);
-        if (e.key === 'ArrowLeft' && index > 0) showChapter(country, book, index - 1);
+        if (e.key === 'ArrowRight' && index < book.pages.length - 1) showPage(country, book, index + 1);
+        if (e.key === 'ArrowLeft' && index > 0) showPage(country, book, index - 1);
     });
 
     // -----------------------------------------------------
@@ -242,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const country = findCountry(card.dataset.contentId);
+            const country = library.find(c => c.id === card.dataset.contentId);
             if (!country) return;
             setActiveCard(country.id);
             showCountry(country);
