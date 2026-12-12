@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const list = el('ul', 'book-list');
+        const list = el('ul', 'chapter-list book-list'); // 沿用原本章節列表的樣式
         country.books.forEach(book => {
             const li = el('li', 'book-item');
             li.appendChild(el('i', 'bi bi-book'));
