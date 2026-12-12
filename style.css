@@ -1067,7 +1067,8 @@ section {
     border-radius: 0; 
     
     border-bottom: 3px solid #a68776; /* ⚡️ 粉色底線 */
-width: 100%;      
+    
+    width: 100%;      
     height: 100%;     
     font-size: 1rem; 
     
@@ -1085,6 +1086,7 @@ width: 100%;
     overflow: hidden;
     text-overflow: ellipsis; 
 }
+
 /* 6. 互動效果 */
 .interactive-gallery .emoji-trigger:hover {
     transform: scale(1.05);
@@ -1097,6 +1099,16 @@ width: 100%;
     background-color: #ebc9b7; 
     box-shadow: 0 0 5px rgba(228, 153, 183, 0.5);
     border-bottom-color: #c9a671;
+}
+
+/* 7. 展開內容區塊置中與置左 */
+#expanded-content-area {
+    margin: 30px auto 50px; 
+    width: 90%; 
+    max-width: 500px; 
+    transition: all 0.3s ease; 
+    min-height: 100px; 
+    padding: 0 15px; 
 }
 
 .interactive-gallery .content-box { 
@@ -1127,17 +1139,6 @@ width: 100%;
     text-align: center;
 }
 
-
-
-/* 7. 展開內容區塊置中與置左 */
-#expanded-content-area {
-    margin: 30px auto 50px; 
-    width: 90%; 
-    max-width: 500px; 
-    transition: all 0.3s ease; 
-    min-height: 100px; 
-    padding: 0 15px; 
-}
 
 /* ===================================== */
 /* C. 展開內容區塊：書櫃與目錄樣式 */
@@ -1339,19 +1340,10 @@ width: 100%;
 
 
 /* ===================================== */
-/* 6. 書架 / 翻頁 / 下一本小框（新增） */
+/* 6. 翻頁 / 下一本小框（新增） */
 /* ===================================== */
-.book-list li i { margin-right: 6px; }
-.book-item-count { float: right; font-size: .8rem; color: #999; }
-.empty-shelf { text-align: center; color: #999; font-style: italic; }
-
-.library-breadcrumb { font-size: .85rem; color: #999; margin-bottom: 10px; }
-.library-breadcrumb .crumb-sep { margin: 0 6px; }
-.crumb-link { background: none; border: none; padding: 0; color: #173b6c; cursor: pointer; }
-.crumb-link:hover { color: #7faff0; }
-
-.cute-nav-btn:disabled { opacity: .3; cursor: default; }
-.cute-nav-btn:disabled:hover { color: #173b6c; }
+.page-turn { display: inline-flex; align-items: center; gap: 12px; }
+.chapter-nav-buttons .page-indicator { font-style: normal; font-size: .85rem; }
 
 .next-book-wrap { position: relative; display: inline-block; }
 .next-book-popup {
@@ -1381,6 +1373,6 @@ width: 100%;
     border-top-color: #fafafa;
 }
 .chapter-nav-buttons .next-book-popup span { display: block; font-size: .75rem; }
+.chapter-nav-buttons .next-book-popup .popup-empty { font-size: .9rem; }
 .popup-book-link { background: none; border: none; padding: 0; font-weight: bold; color: #173b6c; cursor: pointer; }
 .popup-book-link:hover { color: #7faff0; }
-.chapter-nav-buttons .next-book-popup .popup-empty { font-size: .9rem; }
