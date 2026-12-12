@@ -1067,8 +1067,7 @@ section {
     border-radius: 0; 
     
     border-bottom: 3px solid #a68776; /* ⚡️ 粉色底線 */
-    
-    width: 100%;      
+width: 100%;      
     height: 100%;     
     font-size: 1rem; 
     
@@ -1086,7 +1085,6 @@ section {
     overflow: hidden;
     text-overflow: ellipsis; 
 }
-
 /* 6. 互動效果 */
 .interactive-gallery .emoji-trigger:hover {
     transform: scale(1.05);
@@ -1099,16 +1097,6 @@ section {
     background-color: #ebc9b7; 
     box-shadow: 0 0 5px rgba(228, 153, 183, 0.5);
     border-bottom-color: #c9a671;
-}
-
-/* 7. 展開內容區塊置中與置左 */
-#expanded-content-area {
-    margin: 30px auto 50px; 
-    width: 90%; 
-    max-width: 500px; 
-    transition: all 0.3s ease; 
-    min-height: 100px; 
-    padding: 0 15px; 
 }
 
 .interactive-gallery .content-box { 
@@ -1139,6 +1127,17 @@ section {
     text-align: center;
 }
 
+
+
+/* 7. 展開內容區塊置中與置左 */
+#expanded-content-area {
+    margin: 30px auto 50px; 
+    width: 90%; 
+    max-width: 500px; 
+    transition: all 0.3s ease; 
+    min-height: 100px; 
+    padding: 0 15px; 
+}
 
 /* ===================================== */
 /* C. 展開內容區塊：書櫃與目錄樣式 */
@@ -1337,3 +1336,51 @@ section {
 .photo-container:hover .photo-caption {
   opacity: 1;
 }
+
+
+/* ===================================== */
+/* 6. 書架 / 翻頁 / 下一本小框（新增） */
+/* ===================================== */
+.book-list li i { margin-right: 6px; }
+.book-item-count { float: right; font-size: .8rem; color: #999; }
+.empty-shelf { text-align: center; color: #999; font-style: italic; }
+
+.library-breadcrumb { font-size: .85rem; color: #999; margin-bottom: 10px; }
+.library-breadcrumb .crumb-sep { margin: 0 6px; }
+.crumb-link { background: none; border: none; padding: 0; color: #173b6c; cursor: pointer; }
+.crumb-link:hover { color: #7faff0; }
+
+.cute-nav-btn:disabled { opacity: .3; cursor: default; }
+.cute-nav-btn:disabled:hover { color: #173b6c; }
+
+.next-book-wrap { position: relative; display: inline-block; }
+.next-book-popup {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    right: 0;
+    min-width: 150px;
+    padding: 8px 14px;
+    background: #fafafa;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(5px);
+    transition: all 0.2s;
+    z-index: 20;
+}
+.next-book-popup.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.next-book-popup::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 20px;
+    border: 7px solid transparent;
+    border-top-color: #fafafa;
+}
+.chapter-nav-buttons .next-book-popup span { display: block; font-size: .75rem; }
+.popup-book-link { background: none; border: none; padding: 0; font-weight: bold; color: #173b6c; cursor: pointer; }
+.popup-book-link:hover { color: #7faff0; }
+.chapter-nav-buttons .next-book-popup .popup-empty { font-size: .9rem; }
