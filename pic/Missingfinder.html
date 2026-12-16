@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>還沒寫進 File.html 的照片</title>
+<style>
+    :root {
+        --mint-light: #e8f5ef; --mint-mid: #b8deca; --mint-dark: #5fad8a;
+        --choco-dark: #3b2212; --choco-mid: #7a4e2d; --border: #c2d8cb; --bg-base: #edf7f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; padding: 20px 14px 60px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        background: var(--bg-base); color: var(--choco-dark);
+        background-image: radial-gradient(circle, var(--choco-mid) 1.2px, transparent 1.2px);
+        background-size: 20px 20px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; background: var(--mint-light);
+        border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+        box-shadow: 0 8px 30px rgba(59,34,18,0.12); }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { font-size: 12px; color: var(--choco-mid); margin-bottom: 16px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    button, select, input {
+        font: inherit; font-size: 13px; border-radius: 18px; border: 1.5px solid var(--border);
+        background: white; color: var(--choco-dark); padding: 6px 12px;
+    }
+    button { cursor: pointer; }
+    button.main { background: var(--mint-dark); border-color: var(--mint-dark); color: white; font-weight: 600; }
+    button:disabled { opacity: .45; cursor: default; }
+    input[type=search] { flex: 1; min-width: 140px; }
+    .count { font-size: 28px; font-weight: 800; color: var(--mint-dark); }
+    .status { font-size: 12px; color: #999; }
+    .error { background: #fff0f0; color: #b03030; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .card { background: white; border: 2px solid var(--border); border-radius: 10px; overflow: hidden;
+        cursor: pointer; user-select: none; position: relative; }
+    .card.sel { border-color: var(--mint-dark); box-shadow: 0 0 0 2px var(--mint-mid); }
+    .card.sel::after { content: "✓"; position: absolute; top: 6px; left: 6px; width: 22px; height: 22px;
+        border-radius: 50%; background: var(--mint-dark); color: white; font-size: 13px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; }
+    .thumb { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--mint-mid); }
+    .name { font-size: 11px; padding: 6px 8px 2px; word-break: break-all; line-height: 1.35; }
+    .row { display: flex; gap: 4px; padding: 4px 6px 8px; }
+    .row button { flex: 1; font-size: 11px; padding: 4px 6px; }
+    h2 { font-size: 14px; margin: 26px 0 8px; }
+    .broken li { font-size: 12px; word-break: break-all; margin-bottom: 3px; }
+    .empty { text-align: center; padding: 30px; color: var(--choco-mid); }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+        background: var(--choco-dark); color: white; padding: 8px 16px; border-radius: 18px;
+        font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .toast.show { opacity: .92; }
+    .big { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none;
+        align-items: center; justify-content: center; z-index: 10; cursor: zoom-out; }
+    .big img { max-width: 92vw; max-height: 90vh; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <h1>還沒寫進 File.html 的照片</h1>
+    <div class="sub">比對 <code>img/Ig/Z/</code> 資料夾和 <code>pic/File.html</code>，列出還沒用到的照片。每小時自動更新，也可以按「重新整理」。</div>
+
+    <div id="error" class="error" style="display:none"></div>
+
+    <div class="bar">
+        <span class="count" id="count">…</span><span>張還沒用到</span>
+        <span class="status" id="status">讀取中…</span>
+        <span style="flex:1"></span>
+        <button id="refresh">↻ 重新整理</button>
+    </div>
+
+    <div class="bar">
+        <input type="search" id="search" placeholder="搜尋檔名（例如 20260815）">
+        <select id="sort">
+            <option value="asc">檔名 A→Z</option>
+            <option value="desc">檔名 Z→A</option>
+        </select>
+        <select id="format">
+            <option value="code">複製成 File.html 格式</option>
+            <option value="name">只複製檔名</option>
+        </select>
+    </div>
+
+    <div class="bar">
+        <button class="main" id="copySel" disabled>複製已選（0）</button>
+        <button id="copyAll">複製全部</button>
+        <button id="clearSel">取消選取</button>
+        <span class="status">點照片可以選取，點 🔍 看大圖</span>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div id="brokenBox" style="display:none">
+        <h2>⚠️ File.html 裡有寫，但資料夾裡找不到的照片</h2>
+        <div class="status" style="margin-bottom:6px">可能是檔名打錯，或照片還沒上傳</div>
+        <ul class="broken" id="broken"></ul>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="big" id="big"><img id="bigImg" alt=""></div>
+
+<script>
+/* ===== 設定 ===== */
+const OWNER  = 'hashitao86db2';
+const REPO   = 'hashitao86db2.github.io';
+const BRANCH = 'main';
+const FOLDER = 'img/Ig/Z/';          // 要檢查的照片資料夾
+const HTML   = 'pic/File.html';      // 要比對的網頁
+const AUTO_REFRESH_MIN = 60;         // 幾分鐘自動更新一次
+const IMG_EXT = /\.(jpe?g|png|webp|gif|heic)$/i;
+
+const $ = id => document.getElementById(id);
+const nfc = s => s.normalize('NFC');
+const enc = p => '/' + p.split('/').map(encodeURIComponent).join('/');
+
+let unused = [], selected = new Set();
+
+async function load() {
+    $('refresh').disabled = true;
+    $('status').textContent = '讀取中…';
+    $('error').style.display = 'none';
+    try {
+        const t = Date.now();
+        const [treeRes, htmlRes] = await Promise.all([
+            fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1&t=${t}`, { cache: 'no-store' }),
+            fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${HTML}?t=${t}`, { cache: 'no-store' }),
+        ]);
+        if (!treeRes.ok) {
+            if (treeRes.status === 403 || treeRes.status === 429)
+                throw new Error('GitHub 暫時限制讀取次數（每小時 60 次），請過一陣子再按重新整理。');
+            throw new Error('讀不到照片資料夾（GitHub 回應 ' + treeRes.status + '）');
+        }
+        if (!htmlRes.ok) throw new Error('讀不到 ' + HTML + '（回應 ' + htmlRes.status + '）');
+
+        const tree = await treeRes.json();
+        const html = await htmlRes.text();
+
+        const files = tree.tree
+            .filter(e => e.type === 'blob' && e.path.startsWith(FOLDER) && IMG_EXT.test(e.path))
+            .map(e => nfc(e.path));
+
+        // File.html 裡寫到的所有路徑（有沒有開頭的 / 都算）
+        const re = new RegExp("['\"`]/?(" + FOLDER.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "[^'\"`]+)['\"`]", 'g');
+        const used = new Set();
+        for (const m of html.matchAll(re)) used.add(nfc(m[1]));
+
+        const fileSet = new Set(files);
+        unused = files.filter(f => !used.has(f));
+        const broken = [...used].filter(f => !fileSet.has(f) && IMG_EXT.test(f));
+
+        selected = new Set([...selected].filter(f => unused.includes(f)));
+        render();
+
+        $('brokenBox').style.display = broken.length ? '' : 'none';
+        $('broken').innerHTML = '';
+        broken.sort().forEach(f => {
+            const li = document.createElement('li'); li.textContent = f; $('broken').appendChild(li);
+        });
+
+        $('status').textContent = '更新時間 ' + new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })
+            + (tree.truncated ? '（資料太多，清單可能不完整）' : '');
+    } catch (e) {
+        $('error').textContent = e.message || String(e);
+        $('error').style.display = '';
+        $('status').textContent = '';
+    } finally {
+        $('refresh').disabled = false;
+    }
+}
+
+function fmt(list) {
+    if ($('format').value === 'name') return list.map(f => f.slice(FOLDER.length)).join('\n');
+    return list.map(f => `'${f}',`).join('\n');
+}
+
+function render() {
+    const q = $('search').value.trim().toLowerCase();
+    const list = unused
+        .filter(f => !q || f.toLowerCase().includes(q))
+        .sort((a, b) => $('sort').value === 'asc' ? a.localeCompare(b) : b.localeCompare(a));
+
+    $('count').textContent = unused.length;
+    const grid = $('grid');
+    grid.innerHTML = '';
+    if (!list.length) {
+        grid.innerHTML = `<div class="empty">${unused.length ? '沒有符合搜尋的照片' : '🎉 全部照片都寫進去了！'}</div>`;
+    }
+    list.forEach(f => {
+        const card = document.createElement('div');
+        card.className = 'card' + (selected.has(f) ? ' sel' : '');
+        const img = document.createElement('img');
+        img.className = 'thumb'; img.loading = 'lazy'; img.decoding = 'async'; img.alt = '';
+        img.src = enc(f);
+        const name = document.createElement('div');
+        name.className = 'name'; name.textContent = f.slice(FOLDER.length);
+        const row = document.createElement('div'); row.className = 'row';
+        const copyBtn = document.createElement('button'); copyBtn.textContent = '複製';
+        const zoomBtn = document.createElement('button'); zoomBtn.textContent = '🔍';
+        copyBtn.onclick = e => { e.stopPropagation(); copy(fmt([f]), '已複製 1 張'); };
+        zoomBtn.onclick = e => { e.stopPropagation(); $('bigImg').src = enc(f); $('big').style.display = 'flex'; };
+        row.append(copyBtn, zoomBtn);
+        card.append(img, name, row);
+        card.onclick = () => {
+            selected.has(f) ? selected.delete(f) : selected.add(f);
+            card.classList.toggle('sel');
+            updateSel();
+        };
+        grid.appendChild(card);
+    });
+    updateSel();
+}
+
+function updateSel() {
+    $('copySel').textContent = `複製已選（${selected.size}）`;
+    $('copySel').disabled = !selected.size;
+}
+
+async function copy(text, msg) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+        const ta = document.createElement('textarea'); ta.value = text;
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(copy._t); copy._t = setTimeout(() => t.classList.remove('show'), 1400);
+}
+
+// 依目前排序複製，方便直接貼進 photos: [ ... ]
+const sorted = list => [...list].sort((a, b) => $('sort').value === 'asc' ? a.localeCompare(b) : b.localeCompare(a));
+$('copySel').onclick = () => copy(fmt(sorted(selected)), `已複製 ${selected.size} 張`);
+$('copyAll').onclick = () => copy(fmt(sorted(unused)), `已複製全部 ${unused.length} 張`);
+$('clearSel').onclick = () => { selected.clear(); render(); };
+$('refresh').onclick = load;
+$('search').oninput = render;
+$('sort').onchange = render;
+$('big').onclick = () => { $('big').style.display = 'none'; $('bigImg').src = ''; };
+
+load();
+setInterval(load, AUTO_REFRESH_MIN * 60 * 1000);
+</script>
+</body>
+</html>
